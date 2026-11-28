@@ -59,32 +59,34 @@ pnpm run dev            # dev server → localhost:4321
 pnpm run dev:local      # dev server with local API at 127.0.0.1:8787
 pnpm run build          # production build → ./dist/
 pnpm run preview        # preview production build locally
-pnpm run check          # format, lint & typecheck
+pnpm run check          # verify formatting, lint & types (read-only)
 ```
 
 <details>
 <summary>View all commands</summary>
 
-| Command                      | Action                                       |
-| :--------------------------- | :------------------------------------------- |
-| `pnpm install`               | Installs dependencies                        |
-| `pnpm run dev`               | Starts local dev server at `localhost:4321`  |
-| `pnpm run dev:local`         | Dev server pointing at local backend API     |
-| `pnpm run lint`              | Run linter                                   |
-| `pnpm run lint:fix`          | Fix lint issues                              |
-| `pnpm run format`            | Run code formatter                           |
-| `pnpm run format:write`      | Format code                                  |
-| `pnpm run flint`             | Format code and fix lint issues              |
-| `pnpm run check`             | Run formatting, linting, and type checking   |
-| `pnpm run typecheck`         | Run Astro type checking                      |
-| `pnpm run build`             | Build your production site to `./dist/`      |
-| `pnpm run preview`           | Preview your build locally, before deploying |
-| `pnpm run astro ...`         | Run CLI commands like `astro add`            |
-| `pnpm run build:pwa`         | Package PWA for all platforms                |
-| `pnpm run build:pwa:win`     | Package for Windows                          |
-| `pnpm run build:pwa:mac`     | Package for macOS                            |
-| `pnpm run build:pwa:linux`   | Package for Linux                            |
-| `pnpm run build:pwa:android` | Package for Android                          |
+| Command                      | Action                                         |
+| :--------------------------- | :--------------------------------------------- |
+| `pnpm install`               | Installs dependencies                          |
+| `pnpm run dev`               | Starts local dev server at `localhost:4321`    |
+| `pnpm run dev:local`         | Dev server pointing at local backend API       |
+| `pnpm run lint`              | Run linter                                     |
+| `pnpm run lint:fix`          | Fix lint issues                                |
+| `pnpm run format`            | Run code formatter (writes files)              |
+| `pnpm run format:check`      | Verify formatting (read-only)                  |
+| `pnpm run format:write`      | Format code                                    |
+| `pnpm run flint`             | Format code and fix lint issues                |
+| `pnpm run check`             | Verify formatting, lint, and types (read-only) |
+| `pnpm run check:fix`         | Fix formatting/lint, then typecheck            |
+| `pnpm run typecheck`         | Run Astro & Svelte type checking               |
+| `pnpm run build`             | Build your production site to `./dist/`        |
+| `pnpm run preview`           | Preview your build locally, before deploying   |
+| `pnpm run astro ...`         | Run CLI commands like `astro add`              |
+| `pnpm run build:pwa`         | Package PWA for all platforms                  |
+| `pnpm run build:pwa:win`     | Package for Windows                            |
+| `pnpm run build:pwa:mac`     | Package for macOS                              |
+| `pnpm run build:pwa:linux`   | Package for Linux                              |
+| `pnpm run build:pwa:android` | Package for Android                            |
 
 </details>
 
