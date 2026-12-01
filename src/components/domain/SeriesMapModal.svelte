@@ -55,6 +55,7 @@
 	const MAX_SEARCH_TIME = 10000;
 
 	export function showModal(initialQuery = '') {
+		allProviders.ensureLoaded();
 		searchQuery = initialQuery;
 		searchResults = {};
 		selectedSeries.clear();

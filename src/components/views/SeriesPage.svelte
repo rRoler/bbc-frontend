@@ -206,6 +206,9 @@
 	}
 
 	onMount(() => {
+		allProviders.ensureLoaded();
+		matureContentSetting.load();
+
 		const parseHash = async () => {
 			id = getAllSvelteSearchParams('id')[0];
 

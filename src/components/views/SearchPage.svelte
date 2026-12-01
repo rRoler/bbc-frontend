@@ -374,6 +374,9 @@
 
 	onMount(() => {
 		appState.loading = true;
+		allProviders.ensureLoaded();
+		autoMatchResultsSetting.load();
+		matureContentSetting.load();
 
 		if (selectedProviders.length === 0) {
 			selectedProviders = allProviders.enabled;

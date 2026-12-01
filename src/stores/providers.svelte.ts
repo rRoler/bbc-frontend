@@ -76,6 +76,7 @@ export function mapToStoreEntries(providers: Provider[]): ProviderStorageEntry[]
 
 export class Providers {
 	providers = $state<Provider[]>([]);
+	private loaded = false;
 
 	load = () => {
 		const el = document.getElementById('provider-data');
@@ -83,6 +84,11 @@ export class Providers {
 			this.providers = JSON.parse(el.textContent || '[]') as Provider[];
 		}
 		configuredProvidersSetting.load();
+		this.loaded = true;
+	};
+
+	ensureLoaded = () => {
+		if (!this.loaded) this.load();
 	};
 
 	expandStoreEntries = (entries: ProviderStorageEntry[]): Provider[] => {

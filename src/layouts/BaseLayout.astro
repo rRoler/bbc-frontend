@@ -20,7 +20,7 @@ const imageWidth = (props.imageWidth || 1200).toString();
 const imageHeight = (props.imageHeight || 630).toString();
 
 const api = new BBC_API();
-const initialProviders = await api.fetchProviders(!import.meta.env.DEV);
+const initialProviders = await api.fetchProviders(true);
 const providersJson = JSON.stringify(initialProviders);
 ---
 
@@ -74,7 +74,7 @@ const providersJson = JSON.stringify(initialProviders);
 <script>
 	import allSettingsFields, { themeSetting } from '../stores/settings.svelte.ts';
 	import allProviders from '../stores/providers.svelte.ts';
-	allProviders.load();
+	allProviders.ensureLoaded();
 	allSettingsFields.forEach((f) => f.load());
 	allSettingsFields.forEach((f) => f.save());
 	if (themeSetting.value === 'system') document.documentElement.removeAttribute('data-theme');

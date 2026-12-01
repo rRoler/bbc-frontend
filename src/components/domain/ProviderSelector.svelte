@@ -18,10 +18,10 @@
 
 	let {
 		class: className = '',
-		providers = allProviders.sorted,
+		providers: providersProp,
 		selected = $bindable([]),
 		selectedLocales = $bindable(new SvelteSet<string>()),
-		languages = Array.from(allProviders.locales),
+		languages: languagesProp,
 		onchange,
 		paramsEnabled = true,
 		delayMs = 500,
@@ -37,6 +37,9 @@
 		delayMs?: number;
 		dropdownPosition?: string;
 	} = $props();
+
+	const providers = $derived(providersProp ?? allProviders.sorted);
+	const languages = $derived(languagesProp ?? Array.from(allProviders.locales));
 
 	let pendingSelection = $derived<Provider[]>([...selected]);
 	let debounceTimer = $state<number>();
@@ -76,6 +79,8 @@
 	let isFilteredIndeterminate = $derived(isSomeFilteredSelected && !isAllFilteredSelected);
 
 	onMount(() => {
+		allProviders.ensureLoaded();
+
 		if (!paramsEnabled) return;
 
 		const providerIds = getAllSvelteSearchParams(PROVIDER_PARAM_KEY);
@@ -105,7 +110,7 @@
 
 		selectedLocales = new SvelteSet(localeIds);
 		if (selected.length === 0) {
-			selected = allProviders.sorted.filter((p) => selectedLocales.has(p.locale));
+			selected = providers.filter((p) => selectedLocales.has(p.locale));
 		} else {
 			selectedBeforeLocale = [...selected];
 		}

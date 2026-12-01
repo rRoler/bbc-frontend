@@ -55,12 +55,15 @@ Fast, with automatic updates.
 
 ```sh
 pnpm install            # install dependencies
-pnpm run dev            # dev server → localhost:4321
-pnpm run dev:local      # dev server with local API at 127.0.0.1:8787
+pnpm run dev            # dev server → localhost:4321 (production API)
+pnpm run dev:local      # dev server → localhost:4321 (local API at 127.0.0.1:8787)
 pnpm run build          # production build → ./dist/
 pnpm run preview        # preview production build locally
 pnpm run check          # verify formatting, lint & types (read-only)
 ```
+
+> [!TIP]
+> Use `pnpm run dev:local` when working on `bbc-api`. `pnpm run dev` reads the provider catalog from the production API, so local provider changes won't appear until the backend is deployed.
 
 <details>
 <summary>View all commands</summary>
@@ -68,8 +71,8 @@ pnpm run check          # verify formatting, lint & types (read-only)
 | Command                      | Action                                         |
 | :--------------------------- | :--------------------------------------------- |
 | `pnpm install`               | Installs dependencies                          |
-| `pnpm run dev`               | Starts local dev server at `localhost:4321`    |
-| `pnpm run dev:local`         | Dev server pointing at local backend API       |
+| `pnpm run dev`               | Starts dev server using the production API     |
+| `pnpm run dev:local`         | Starts dev server using the local backend API  |
 | `pnpm run lint`              | Run linter                                     |
 | `pnpm run lint:fix`          | Fix lint issues                                |
 | `pnpm run format`            | Run code formatter (writes files)              |

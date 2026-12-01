@@ -47,6 +47,7 @@
 
 	onMount(async () => {
 		try {
+			allProviders.ensureLoaded();
 			initialLoad = Object.fromEntries(allProviders.sorted.map((p) => [p.id, true]));
 			await checkProviders();
 		} catch (e) {
