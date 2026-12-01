@@ -406,6 +406,31 @@ export interface ProviderStatus {
 	clientError?: boolean;
 }
 
+export type InfraCheckKey =
+	'database' | 'proxy' | 'descrambler' | 'image_processor' | 'asset_uploader' | 'oauth';
+
+export interface InfraCheck {
+	key: InfraCheckKey;
+	label: string;
+	status: boolean;
+	latencyMs: number;
+}
+
+export interface InfraStatus {
+	ok: boolean;
+	timestamp: string;
+	checks: InfraCheck[];
+}
+
+export const infraCheckLabels: Record<InfraCheckKey, string> = {
+	database: 'Database',
+	proxy: 'Network proxy',
+	descrambler: 'Reader service',
+	image_processor: 'Image processing',
+	asset_uploader: 'Asset uploads',
+	oauth: 'Authentication',
+};
+
 export const endpointLabels: Record<ProviderEndpoint, string> = {
 	search: 'Search',
 	series: 'Series',
@@ -667,6 +692,37 @@ export default class BBC_API {
 		allData.pages = allData.count > 0 ? 1 : 0;
 
 		return allData;
+	}
+
+	async getInfraStatus(): Promise<InfraStatus> {
+		const res = await fetch(`${this.apiUrl}/status`);
+		const body = (await res.json().catch(() => null)) as {
+			data?: {
+				ok: boolean;
+				timestamp: string;
+				checks: Record<string, { ok: boolean; latencyMs: number; error?: string }>;
+			};
+		} | null;
+
+		if (!body?.data) {
+			throw new BBC_API_Error(`Infrastructure status check failed (HTTP ${res.status})`);
+		}
+
+		const data = body.data;
+		const checks = (Object.keys(infraCheckLabels) as InfraCheckKey[])
+			.filter((key) => data.checks[key])
+			.map((key) => ({
+				key,
+				label: infraCheckLabels[key],
+				status: data.checks[key].ok,
+				latencyMs: data.checks[key].latencyMs,
+			}));
+
+		return {
+			ok: data.ok,
+			timestamp: data.timestamp,
+			checks,
+		};
 	}
 
 	async getEndpointStatus(providerId: string, endpoint: ProviderEndpoint): Promise<ProviderStatus> {

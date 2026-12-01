@@ -1,7 +1,7 @@
 <script lang="ts">
 	import allProviders from '../../stores/providers.svelte.ts';
 	import { addAppError } from '../../stores/app.svelte.ts';
-	import BBC_API, { endpointLabels, type ProviderStatus } from '../../api/bbc.ts';
+	import BBC_API, { endpointLabels, type InfraStatus, type ProviderStatus } from '../../api/bbc.ts';
 	import { onMount } from 'svelte';
 	import prettyMilliseconds from 'pretty-ms';
 	import ProviderLabel from '../domain/ProviderLabel.svelte';
@@ -10,6 +10,19 @@
 
 	let initialLoad = $state<Record<string, boolean>>({});
 	let providerStatuses = $state<Record<string, ProviderStatus[]>>({});
+	let infraStatus = $state<InfraStatus | null>(null);
+	let infraLoading = $state(true);
+	let lastChecked = $state<Date | null>(null);
+
+	async function checkInfra(): Promise<void> {
+		try {
+			infraStatus = await api.getInfraStatus();
+		} catch {
+			infraStatus = null;
+		} finally {
+			infraLoading = false;
+		}
+	}
 
 	async function checkProviders(): Promise<void> {
 		await Promise.all(
@@ -49,13 +62,15 @@
 		try {
 			allProviders.ensureLoaded();
 			initialLoad = Object.fromEntries(allProviders.sorted.map((p) => [p.id, true]));
-			await checkProviders();
+			lastChecked = new Date();
+			await Promise.all([checkInfra(), checkProviders()]);
 		} catch (e) {
 			addAppError(e);
 		}
 		setInterval(async () => {
 			try {
-				await checkProviders();
+				lastChecked = new Date();
+				await Promise.all([checkInfra(), checkProviders()]);
 			} catch (e) {
 				addAppError(e);
 			}
@@ -65,6 +80,62 @@
 
 <div class="relative flex h-full w-full flex-col items-center gap-4 lg:w-4/6">
 	<h2 class="text-base-content mb-2 text-4xl">Service Status</h2>
+
+	<div class="flex w-full flex-col gap-2">
+		<div class="flex flex-row items-center justify-between">
+			<h3 class="text-base-content/80 text-2xl">Infrastructure</h3>
+			{#if infraStatus}
+				<span class="badge {infraStatus.ok ? 'badge-success' : 'badge-error'} badge-sm">
+					{infraStatus.ok ? 'Operational' : 'Degraded'}
+				</span>
+			{/if}
+		</div>
+
+		{#if infraLoading}
+			<div class="join join-vertical w-full">
+				{#each Array(6) as _, i (i)}
+					<div class="join-item border-base-300 border p-4">
+						<div class="flex items-center gap-4">
+							<div class="skeleton size-3 rounded-full"></div>
+							<div class="skeleton h-4 w-32"></div>
+							<div class="skeleton ml-auto h-4 w-12"></div>
+						</div>
+					</div>
+				{/each}
+			</div>
+		{:else if infraStatus}
+			<ul class="list rounded-box shadow-md">
+				{#each infraStatus.checks as check (check.key)}
+					{@const statusClass = check.status ? 'status-success' : 'status-error'}
+					<li class="list-row items-center justify-center">
+						<div class="inline-grid *:[grid-area:1/1]">
+							<div class="status {statusClass} animate-ping"></div>
+							<div class="status {statusClass}"></div>
+						</div>
+						<div class="inline-flex w-full flex-row justify-between">
+							<h3 class="font-semibold sm:text-lg">{check.label}</h3>
+							<div class="flex items-center gap-2">
+								<span class="badge badge-ghost badge-sm">{prettyMilliseconds(check.latencyMs)}</span
+								>
+								<span class="text-md hidden sm:inline-block"
+									>{check.status ? 'Operational' : 'Unavailable'}</span
+								>
+							</div>
+						</div>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<ul class="list rounded-box shadow-md">
+				<li class="list-row items-center">
+					<div class="status status-neutral"></div>
+					<div class="inline-flex w-full flex-row justify-between">
+						<h3 class="font-semibold sm:text-lg">Infrastructure status unavailable</h3>
+					</div>
+				</li>
+			</ul>
+		{/if}
+	</div>
 
 	<h3 class="text-base-content/80 text-2xl">Providers</h3>
 	<div class="join join-vertical w-full">
@@ -140,6 +211,12 @@
 			{/if}
 		{/each}
 	</div>
+
+	{#if lastChecked}
+		<p class="text-base-content text-sm opacity-50">
+			Last checked {lastChecked.toLocaleTimeString()}
+		</p>
+	{/if}
 
 	<p class="text-base-content text-sm opacity-50">
 		Note: statuses are cached server-side for 5 minutes and refreshed automatically
