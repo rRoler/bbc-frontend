@@ -12,6 +12,8 @@ import {
 	thumbnailUrl,
 	primaryLinkUrl,
 	trackerById,
+	isSeriesCoverBook,
+	parseBookVolumeName,
 } from '../api/bbc.ts';
 import allProviders, { sortProviders, type Provider } from './providers.svelte.ts';
 import { wsrvApi, getImageInfo } from '../utils';
@@ -21,6 +23,7 @@ import {
 	getAllSvelteSearchParams,
 	getLocaleName,
 	natsort,
+	volumeNatSort,
 	replaceTextVariables,
 	sleep,
 	bytesToHumanReadable,
@@ -194,33 +197,42 @@ class Downloader {
 		return counts;
 	});
 
-	volumeNatSort(a: string, b: string): number {
-		const tabOrder = (title: string) => (title.toLowerCase().startsWith('volume') ? 0 : 1);
-		const tabDiff = tabOrder(a) - tabOrder(b);
-		if (tabDiff !== 0) return tabDiff;
-		return natsort(a, b);
+	volumeNatSort(a: string, b: string, order: BBCSort = 'asc'): number {
+		return volumeNatSort(a, b, order);
 	}
 
 	private sortBookNaturally(a: Book, b: Book): number {
 		const sortBy = bookSortBySetting.value;
 		const order = this.sortOrder;
+		const seriesCoverDiff = Number(isSeriesCoverBook(b)) - Number(isSeriesCoverBook(a));
 
-		let compareResult: number;
 		switch (sortBy) {
-			case 'volume':
-				compareResult = this.volumeNatSort(a.volumeName, b.volumeName);
-				break;
-			case 'title':
-				compareResult = natsort(getPrimaryTitle(a.titles), getPrimaryTitle(b.titles));
-				break;
-			case 'provider':
-				compareResult = natsort(a.provider.name, b.provider.name);
-				break;
-			default:
-				compareResult = natsort(a.volumeName, b.volumeName);
+			case 'volume': {
+				if (seriesCoverDiff !== 0) return seriesCoverDiff;
+				const volDiff = volumeNatSort(a.volumeName, b.volumeName, order);
+				if (volDiff !== 0) return volDiff;
+				return volumeNatSort(getPrimaryTitle(a.titles), getPrimaryTitle(b.titles), order);
+			}
+			case 'title': {
+				if (seriesCoverDiff !== 0) return seriesCoverDiff;
+				return volumeNatSort(getPrimaryTitle(a.titles), getPrimaryTitle(b.titles), order);
+			}
+			case 'provider': {
+				const provDiff =
+					order === 'asc'
+						? natsort(a.provider.name, b.provider.name)
+						: natsort(b.provider.name, a.provider.name);
+				if (provDiff !== 0) return provDiff;
+				if (seriesCoverDiff !== 0) return seriesCoverDiff;
+				const volDiff = volumeNatSort(a.volumeName, b.volumeName, order);
+				if (volDiff !== 0) return volDiff;
+				return volumeNatSort(getPrimaryTitle(a.titles), getPrimaryTitle(b.titles), order);
+			}
+			default: {
+				if (seriesCoverDiff !== 0) return seriesCoverDiff;
+				return volumeNatSort(a.volumeName, b.volumeName, order);
+			}
 		}
-
-		return order === 'asc' ? compareResult : -compareResult;
 	}
 
 	private coverCanBeCropped(b: Book): boolean {
@@ -473,23 +485,7 @@ class Downloader {
 	}
 
 	private parseVolumeName(book: BBCBook, options?: { forcePrefix?: string | null }): string {
-		let volumePrefix: string;
-		if (options?.forcePrefix) {
-			volumePrefix = options.forcePrefix;
-		} else {
-			switch (book.volume.type) {
-				case 'chapter':
-					volumePrefix = 'Chapter';
-					break;
-				default:
-					volumePrefix = 'Volume';
-			}
-		}
-
-		const volumeNumber = book.volume.number;
-		if (volumeNumber) return `${volumePrefix} ${volumeNumber}`;
-
-		return getPrimaryTitle(book.titles);
+		return parseBookVolumeName(book, options);
 	}
 
 	private async copyLinksToClipboard(books: Book[], copyId: string): Promise<void> {
@@ -585,8 +581,6 @@ class Downloader {
 				: [this.page];
 
 			for (const currentPage of pagesToFetch) {
-				this.fetchedPages.push(currentPage);
-
 				const selectedIds = new SvelteSet(this.selectedProviders.map((p) => p.id));
 				const seriesIds = Object.fromEntries(
 					Object.entries(this.allSeriesIds).filter(([id]) => selectedIds.has(id))
@@ -603,17 +597,28 @@ class Downloader {
 					this.computeLangParams()
 				);
 
+				this.fetchedPages.push(currentPage);
 				this.maxPage = Math.max(this.maxPage, response.pages);
 
 				if (response.errors.length > 0) response.errors.forEach((e) => addAppError(e));
 
 				if (response.count > 0) {
 					let newBooks: Book[] = [];
+					const existingBookKeys = new SvelteSet(
+						this.allBooks.map((b) => `${b.provider.id}::${b.id}`)
+					);
 
 					for (const provider of this.selectedProviders) {
 						if (response.data[provider.id]) {
+							const uniqueProviderBooks = response.data[provider.id].filter((book) => {
+								const key = `${provider.id}::${book.id}`;
+								if (existingBookKeys.has(key)) return false;
+								existingBookKeys.add(key);
+								return true;
+							});
+
 							newBooks.push(
-								...response.data[provider.id].map((book) => {
+								...uniqueProviderBooks.map((book) => {
 									const data: Book = {
 										...book,
 										provider,
@@ -645,18 +650,20 @@ class Downloader {
 								const newBookIds = newBooks
 									.filter((b) => b.provider.id === provider.id)
 									.map((b) => b.id);
-								const bookPages = await this.api.getBookPages({ [provider.id]: newBookIds });
+								if (newBookIds.length > 0) {
+									const bookPages = await this.api.getBookPages({ [provider.id]: newBookIds });
 
-								if (!provider.ignoreErrors && bookPages.errors.length > 0) {
-									bookPages.errors.forEach((e) => addAppError(e));
+									if (!provider.ignoreErrors && bookPages.errors.length > 0) {
+										bookPages.errors.forEach((e) => addAppError(e));
+									}
+
+									this.allBookPages.push(
+										...(bookPages.data[provider.id] ?? []).map((p) => ({
+											...p,
+											provider,
+										}))
+									);
 								}
-
-								this.allBookPages.push(
-									...bookPages.data[provider.id].map((p) => ({
-										...p,
-										provider,
-									}))
-								);
 							} catch (e) {
 								if (!provider.ignoreErrors) {
 									addAppError(new Error('Failed to change book preview page', e as Error));
@@ -805,8 +812,18 @@ class Downloader {
 		await this.fetchBooks();
 	}
 
+	private get areAllBooksFetched(): boolean {
+		if (this.fetchedPages.length === 0) return false;
+		for (let p = 1; p <= this.maxPage; p++) {
+			if (!this.fetchedPages.includes(p)) return false;
+		}
+		return true;
+	}
+
 	async toggleSortOrder(): Promise<void> {
+		if (this.isFetching) return;
 		this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
+		if (this.areAllBooksFetched) return;
 		await this.resetAll();
 	}
 

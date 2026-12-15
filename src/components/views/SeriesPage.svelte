@@ -8,6 +8,7 @@
 		langToFlag,
 		langCodesMatch,
 		parseSeriesPageId,
+		volumeNatSort,
 	} from '../../utils';
 	import { fade } from 'svelte/transition';
 	import { downloadLocation, discoveryLocation } from '../../config/locations.ts';
@@ -33,6 +34,8 @@
 		getTagLabels,
 		getPrimaryTitle,
 		coverUrl,
+		isSeriesCoverBook,
+		parseBookVolumeName,
 	} from '../../api/bbc.ts';
 	import WsrvApi from '../../api/wsrv.ts';
 	import allProviders from '../../stores/providers.svelte.ts';
@@ -389,9 +392,15 @@
 		});
 
 		return deduplicated.sort((a, b) => {
-			const volA = parseFloat(a.volume.number || '0');
-			const volB = parseFloat(b.volume.number || '0');
-			return volB - volA; // desc
+			const seriesCoverDiff = Number(isSeriesCoverBook(b)) - Number(isSeriesCoverBook(a));
+			if (seriesCoverDiff !== 0) return seriesCoverDiff;
+			const provA = allProviders.providers.find((p) => p.id === a.providerId);
+			const provB = allProviders.providers.find((p) => p.id === b.providerId);
+			const volA = parseBookVolumeName(a, { forcePrefix: provA?.volumePrefix });
+			const volB = parseBookVolumeName(b, { forcePrefix: provB?.volumePrefix });
+			const volDiff = volumeNatSort(volA, volB, 'desc');
+			if (volDiff !== 0) return volDiff;
+			return volumeNatSort(getPrimaryTitle(a.titles), getPrimaryTitle(b.titles), 'desc');
 		});
 	});
 

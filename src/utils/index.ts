@@ -65,6 +65,13 @@ export function natsort(a: string, b: string) {
 	});
 }
 
+export function volumeNatSort(a: string, b: string, order: 'asc' | 'desc' = 'asc'): number {
+	const tabOrder = (title: string) => (title.toLowerCase().startsWith('volume') ? 0 : 1);
+	const tabDiff = tabOrder(a) - tabOrder(b);
+	if (tabDiff !== 0) return tabDiff;
+	return order === 'asc' ? natsort(a, b) : natsort(b, a);
+}
+
 export function unfocusAndExecute(callback: () => void) {
 	(document.activeElement as HTMLElement | undefined)?.blur();
 	callback();

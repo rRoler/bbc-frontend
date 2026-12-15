@@ -386,6 +386,33 @@ export function getPrimaryTitle(titles: BBCTitle[] | null | undefined): string {
 	return primary?.title ?? '';
 }
 
+export function isSeriesCoverBook(book: { id: string }): boolean {
+	return book.id.endsWith('-series-cover');
+}
+
+export function parseBookVolumeName(
+	book: Pick<BBCBook, 'volume' | 'titles'>,
+	options?: { forcePrefix?: string | null }
+): string {
+	let volumePrefix: string;
+	if (options?.forcePrefix) {
+		volumePrefix = options.forcePrefix;
+	} else {
+		switch (book.volume.type) {
+			case 'chapter':
+				volumePrefix = 'Chapter';
+				break;
+			default:
+				volumePrefix = 'Volume';
+		}
+	}
+
+	const volumeNumber = book.volume.number;
+	if (volumeNumber) return `${volumePrefix} ${volumeNumber}`;
+
+	return getPrimaryTitle(book.titles);
+}
+
 export type BBCSort = 'asc' | 'desc';
 
 export const endpointKeys = [
@@ -660,7 +687,8 @@ export default class BBC_API {
 
 		await Promise.all(
 			Object.entries(booksIds).map(async ([providerId, bIds]) => {
-				const choppedIds = this.chopArray(bIds, this.bookPagesMaxCount);
+				const sortedIds = [...new Set(bIds)].sort();
+				const choppedIds = this.chopArray(sortedIds, this.bookPagesMaxCount);
 
 				await Promise.all(
 					choppedIds.map(async (chunk) => {
