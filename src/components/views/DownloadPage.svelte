@@ -267,7 +267,7 @@
 			/>
 
 			<div class="flex flex-row flex-wrap justify-center gap-4">
-				{#each downloader.sortedFilteredBooks as book, index (index)}
+				{#each downloader.sortedFilteredBooks as book (book.provider.id + '-' + book.id)}
 					{@const isSelected = downloader.selectedBooks.some(
 						(b) => b.id === book.id && b.provider.id === book.provider.id
 					)}

@@ -386,6 +386,33 @@ export function getPrimaryTitle(titles: BBCTitle[] | null | undefined): string {
 	return primary?.title ?? '';
 }
 
+export function isSeriesCoverBook(book: { id: string }): boolean {
+	return book.id.endsWith('-series-cover');
+}
+
+export function parseBookVolumeName(
+	book: Pick<BBCBook, 'volume' | 'titles'>,
+	options?: { forcePrefix?: string | null }
+): string {
+	let volumePrefix: string;
+	if (options?.forcePrefix) {
+		volumePrefix = options.forcePrefix;
+	} else {
+		switch (book.volume.type) {
+			case 'chapter':
+				volumePrefix = 'Chapter';
+				break;
+			default:
+				volumePrefix = 'Volume';
+		}
+	}
+
+	const volumeNumber = book.volume.number;
+	if (volumeNumber) return `${volumePrefix} ${volumeNumber}`;
+
+	return getPrimaryTitle(book.titles);
+}
+
 export type BBCSort = 'asc' | 'desc';
 
 export const endpointKeys = [
@@ -487,6 +514,7 @@ export default class BBC_API {
 					searchUrl.searchParams.set('detail', 'true');
 				}
 				searchUrl.searchParams.append('includeMature', options?.includeMature ? 'true' : 'false');
+				searchUrl.searchParams.sort();
 
 				try {
 					const res = await fetch(searchUrl, {
@@ -539,14 +567,19 @@ export default class BBC_API {
 			if (detail) url.searchParams.set('detail', 'true');
 
 			const appendSeriesIds = (seriesType: BBCSeries['type'], ids: Record<string, string[]>) =>
-				Object.entries(ids).forEach(([providerId, sIds]) =>
-					sIds.forEach((seriesId) =>
-						url.searchParams.append(`${seriesType}(${providerId})`, seriesId)
-					)
-				);
+				Object.entries(ids)
+					.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+					.forEach(([providerId, sIds]) =>
+						[...new Set(sIds)]
+							.sort()
+							.forEach((seriesId) =>
+								url.searchParams.append(`${seriesType}(${providerId})`, seriesId)
+							)
+					);
 
 			appendSeriesIds('series', seriesIds);
 			if (bookIds) appendSeriesIds('book', bookIds);
+			url.searchParams.sort();
 
 			const res = await fetch(url);
 			const data: BBCByProviderResponse<Result> = await res.json();
@@ -606,8 +639,9 @@ export default class BBC_API {
 		const fetchAll = async (seriesType: BBCSeries['type'], ids: Record<string, string[]>) =>
 			await Promise.all(
 				Object.entries(ids).map(async ([providerId, sIds]) => {
+					const sortedLangs = [...new Set(langs[providerId] ?? [])].sort();
 					await Promise.all(
-						sIds.map(async (seriesId) => {
+						[...new Set(sIds)].sort().map(async (seriesId) => {
 							if (!allData.data[providerId]) allData.data[providerId] = [];
 
 							const booksUrl = new URL(`${this.apiUrl}/books`);
@@ -617,9 +651,11 @@ export default class BBC_API {
 							booksUrl.searchParams.set('page', page.toString());
 							booksUrl.searchParams.append(`${seriesType}(${providerId})`, seriesId);
 
-							for (const lang of langs[providerId] ?? []) {
+							for (const lang of sortedLangs) {
 								booksUrl.searchParams.append(`lang(${providerId})`, lang);
 							}
+
+							booksUrl.searchParams.sort();
 
 							try {
 								const res = await fetch(booksUrl);
@@ -660,7 +696,8 @@ export default class BBC_API {
 
 		await Promise.all(
 			Object.entries(booksIds).map(async ([providerId, bIds]) => {
-				const choppedIds = this.chopArray(bIds, this.bookPagesMaxCount);
+				const sortedIds = [...new Set(bIds)].sort();
+				const choppedIds = this.chopArray(sortedIds, this.bookPagesMaxCount);
 
 				await Promise.all(
 					choppedIds.map(async (chunk) => {
@@ -669,6 +706,7 @@ export default class BBC_API {
 						const pagesUrl = new URL(`${this.apiUrl}/pages`);
 
 						for (const bookId of chunk) pagesUrl.searchParams.append(`book(${providerId})`, bookId);
+						pagesUrl.searchParams.sort();
 
 						try {
 							const res = await fetch(pagesUrl);
@@ -768,12 +806,19 @@ export default class BBC_API {
 		callback?: (progress: number) => void
 	): Promise<(Uint8Array<ArrayBufferLike> | undefined)[]> {
 		const allImages: (Uint8Array<ArrayBufferLike> | undefined)[] = new Array(urls.length);
-		const choppedUrls = this.chopArray(urls, this.zipMaxCount);
+		const countByUrl = new Map<string, number>();
+		for (const url of urls) {
+			countByUrl.set(url, (countByUrl.get(url) ?? 0) + 1);
+		}
+
+		const uniqueSortedUrls = Array.from(countByUrl.keys()).sort();
+		const choppedUrls = this.chopArray(uniqueSortedUrls, this.zipMaxCount);
+		const imagesByUrl = new Map<string, Uint8Array<ArrayBufferLike>>();
 
 		let progress = 0;
 
 		await Promise.all(
-			choppedUrls.map(async (chunk, chunkIndex) => {
+			choppedUrls.map(async (chunk) => {
 				const zipUrl = new URL(`${this.apiUrl}/zip`);
 
 				for (const url of chunk) zipUrl.searchParams.append('url', url);
@@ -783,20 +828,26 @@ export default class BBC_API {
 				const zip = new Uint8Array(zipBuffer);
 				const unzipped = unzipSync(zip);
 
-				const urlRootIndex = chunkIndex * this.zipMaxCount;
-
 				for (const filename in unzipped) {
 					const image = unzipped[filename];
-					const originalIndex = urlRootIndex + (parseInt(filename.split('.')[0]) - 1);
-
-					allImages[originalIndex] = image;
+					const chunkIndex = parseInt(filename.split('.')[0]) - 1;
+					const url = chunk[chunkIndex];
+					if (url !== undefined) {
+						imagesByUrl.set(url, image);
+					}
 				}
 
-				progress += chunk.length;
+				for (const url of chunk) {
+					progress += countByUrl.get(url) ?? 0;
+				}
 
 				callback?.(progress);
 			})
 		);
+
+		for (let i = 0; i < urls.length; i++) {
+			allImages[i] = imagesByUrl.get(urls[i]);
+		}
 
 		return allImages;
 	}
@@ -998,9 +1049,13 @@ export default class BBC_API {
 		mature: boolean,
 		page: number = 1
 	): Promise<BBCPaginatedListResponse<BBCSeriesDetail | BBCSeriesMerged>> {
-		const res = await fetch(
-			`${this.apiUrl}/discovery/search?q=${encodeURIComponent(query)}&mature=${mature}&page=${page}`
-		);
+		const url = new URL(`${this.apiUrl}/discovery/search`);
+		url.searchParams.set('q', query);
+		url.searchParams.set('mature', mature.toString());
+		url.searchParams.set('page', page.toString());
+		url.searchParams.sort();
+
+		const res = await fetch(url);
 		if (!res.ok) throw await toApiError(res, 'Discovery search');
 		return res.json();
 	}
