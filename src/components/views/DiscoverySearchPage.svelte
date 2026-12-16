@@ -7,7 +7,7 @@
 	} from '../../api/bbc.ts';
 	import SeriesCard from '../domain/SeriesCard.svelte';
 	import Pagination from '../ui/Pagination.svelte';
-	import { Search } from 'lucide-svelte';
+	import { Search } from '@lucide/svelte';
 	import { matureContentSetting } from '../../stores/settings.svelte.ts';
 	import { getSvelteSearchParam, setSvelteSearchParam, removeSvelteSearchParam } from '../../utils';
 	import { addAppError } from '../../stores/app.svelte.ts';

@@ -15,7 +15,7 @@
 	import ProviderIcons from './ProviderIcons.svelte';
 	import type { Provider } from '../../stores/providers.svelte.ts';
 	import Tooltip from '../ui/Tooltip.svelte';
-	import { ExternalLink } from 'lucide-svelte';
+	import { ExternalLink } from '@lucide/svelte';
 	import { matureContentSetting } from '../../stores/settings.svelte.ts';
 
 	let {

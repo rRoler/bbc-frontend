@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { appState, removeAppError } from '../../stores/app.svelte.ts';
-	import { X } from 'lucide-svelte';
+	import { X } from '@lucide/svelte';
 </script>
 
 <div class="toast toast-end toast-top z-100 max-h-screen overflow-y-auto">

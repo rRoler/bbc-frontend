@@ -7,7 +7,7 @@ import svelte from '@astrojs/svelte';
 
 import sitemap from '@astrojs/sitemap';
 
-import AstroPWA from '@vite-pwa/astro';
+import { AstroPWAIntegration } from '@vite-pwa/astro';
 
 const prodBranch = 'prod';
 const prodSite = 'https://covers.roler.dev';
@@ -50,11 +50,9 @@ export default defineConfig({
 				return item;
 			},
 		}),
-		AstroPWA({
-			mode: import.meta.env.DEV ? 'development' : 'production',
+		AstroPWAIntegration({
 			base: '/',
 			scope: '/',
-			includeAssets: ['favicon.svg'],
 			registerType: 'prompt',
 			manifest: {
 				name: 'Big Book Covers',
@@ -65,7 +63,7 @@ export default defineConfig({
 			pwaAssets: {
 				config: true,
 			},
-			workbox: {
+			generateSW: {
 				navigateFallback: '/404',
 				navigateFallbackDenylist: [/sitemap.*\.xml$/, /robots\.txt$/],
 				globPatterns: ['**/*.{css,js,html,svg,png,ico,txt}'],

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Braces, X } from 'lucide-svelte';
+	import { Braces, X } from '@lucide/svelte';
 	import { textVariables } from '../../stores/settings.svelte.ts';
 	import { getTextVariableName } from '../../utils';
 

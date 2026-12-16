@@ -1,7 +1,7 @@
 import { SvelteURLSearchParams } from 'svelte/reactivity';
 import type { Component } from 'svelte';
 import { fileTypeFromBuffer } from 'file-type';
-import { Globe, Languages } from 'lucide-svelte';
+import { Globe, Languages } from '@lucide/svelte';
 import WsrvApi from '../api/wsrv.ts';
 import {
 	Us,

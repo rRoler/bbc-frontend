@@ -115,11 +115,12 @@
 						<div class="inline-flex w-full flex-row justify-between">
 							<h3 class="font-semibold sm:text-lg">{check.label}</h3>
 							<div class="flex items-center gap-2">
-								<span class="badge badge-ghost badge-sm">{prettyMilliseconds(check.latencyMs)}</span
-								>
-								<span class="text-md hidden sm:inline-block"
-									>{check.status ? 'Operational' : 'Unavailable'}</span
-								>
+								<span class="badge badge-ghost badge-sm">
+									{prettyMilliseconds(check.latencyMs)}
+								</span>
+								<span class="text-md hidden sm:inline-block">
+									{check.status ? 'Operational' : 'Unavailable'}
+								</span>
 							</div>
 						</div>
 					</li>
@@ -175,9 +176,9 @@
 								iconClass="size-5 sm:size-6"
 								textClass="text-sm sm:text-lg"
 							/>
-							<span class="badge badge-ghost badge-sm ml-auto"
-								>{prettyMilliseconds(avgLatency)}</span
-							>
+							<span class="badge badge-ghost badge-sm ml-auto">
+								{prettyMilliseconds(avgLatency)}
+							</span>
 						</div>
 						<div class="collapse-content">
 							<ul class="list rounded-box shadow-md">
@@ -196,9 +197,9 @@
 										<div class="inline-flex w-full flex-row justify-between">
 											<h3 class="font-semibold sm:text-lg">{pStatus.providerEndpoint}</h3>
 											<div class="flex items-center gap-2">
-												<span class="badge badge-ghost badge-sm"
-													>{prettyMilliseconds(pStatus.latencyMs)}</span
-												>
+												<span class="badge badge-ghost badge-sm">
+													{prettyMilliseconds(pStatus.latencyMs)}
+												</span>
 												<span class="text-md hidden sm:inline-block">{pStatus.statusText}</span>
 											</div>
 										</div>

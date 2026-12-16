@@ -1,0 +1,11 @@
+---
+interface Props {
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	icon: any;
+	[key: string]: unknown;
+}
+
+const { icon: Icon, ...props } = Astro.props;
+---
+
+<Icon {...props} />

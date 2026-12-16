@@ -7,6 +7,7 @@ import {
 	sourceCodeLocation,
 	statusLocation,
 } from '../../config/locations.ts';
+import AstroIcon from '../../components/ui/AstroIcon.astro';
 
 const currentDate = new Date();
 const fullYear = currentDate.getUTCFullYear();
@@ -61,17 +62,20 @@ const formattedDate = `${year}.${month}.${day}-${hours}.${minutes}.${seconds}`;
 					<div class="card-actions justify-center">
 						<a class="btn btn-ghost btn-lg" href={donationLocation.path} target="_blank">
 							<span>{donationLocation.label}</span>
-							<donationLocation.Icon class="fill-secondary text-secondary size-6" />
+							<AstroIcon
+								icon={donationLocation.Icon}
+								class="fill-secondary text-secondary size-6"
+							/>
 						</a>
 
 						<a class="btn btn-ghost btn-lg" href={sourceCodeLocation.path} target="_blank">
 							<span>{sourceCodeLocation.label}</span>
-							<sourceCodeLocation.Icon class="size-6" />
+							<AstroIcon icon={sourceCodeLocation.Icon} class="size-6" />
 						</a>
 
 						<a class="btn btn-ghost btn-lg" href={statusLocation.path}>
 							<span>{statusLocation.label}</span>
-							<statusLocation.Icon class="size-6" />
+							<AstroIcon icon={statusLocation.Icon} class="size-6" />
 						</a>
 					</div>
 				</div>

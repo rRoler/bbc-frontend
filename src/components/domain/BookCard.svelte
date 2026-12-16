@@ -6,7 +6,7 @@
 	import Image from '../ui/Image.svelte';
 	import ProviderLabel from './ProviderLabel.svelte';
 	import Tooltip from '../ui/Tooltip.svelte';
-	import { ExternalLink, Library } from 'lucide-svelte';
+	import { ExternalLink, Library } from '@lucide/svelte';
 	import { downloadLocation, seriesLocation } from '../../config/locations.ts';
 	import { getDisplayPrice, formatDate, buildSeriesPageId } from '../../utils';
 	import { matureContentSetting } from '../../stores/settings.svelte.ts';

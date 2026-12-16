@@ -10,13 +10,13 @@ import {
 	House,
 	Library,
 	BookOpen,
-	type Icon,
-} from 'lucide-svelte';
+	type LucideIcon,
+} from '@lucide/svelte';
 import { SITE_NAME } from '../utils/meta';
 
 export interface DockLocation {
 	path: string;
-	Icon: typeof Icon;
+	Icon: LucideIcon;
 	label: string;
 	description?: string;
 	storageKey?: string;

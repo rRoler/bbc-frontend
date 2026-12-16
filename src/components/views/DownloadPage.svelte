@@ -18,7 +18,7 @@
 		SquareSplitVertical,
 		Star,
 		X,
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		addKeyboardShortcut,
 		getSvelteSearchParam,

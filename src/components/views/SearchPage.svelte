@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LayoutGrid, X, ExternalLink, EllipsisVertical, Link2 } from 'lucide-svelte';
+	import { LayoutGrid, X, ExternalLink, EllipsisVertical, Link2 } from '@lucide/svelte';
 	import BBC_API, {
 		type BBCSeries,
 		type BBCSeriesSearchResult,

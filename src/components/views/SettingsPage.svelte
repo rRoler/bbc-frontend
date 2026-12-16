@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Cloud, CloudOff, Info, RotateCcw, Folder, FolderOpen, X, Save } from 'lucide-svelte';
+	import { Cloud, CloudOff, Info, RotateCcw, Folder, FolderOpen, X, Save } from '@lucide/svelte';
 	import allSettingsFields, {
 		themeSetting,
 		fileSystemFolderSetting,

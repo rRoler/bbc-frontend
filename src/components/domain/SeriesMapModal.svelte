@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { X } from 'lucide-svelte';
+	import { X } from '@lucide/svelte';
 	import MainSearchBox from './MainSearchBox.svelte';
 	import SeriesCard from './SeriesCard.svelte';
 	import ProviderSelector from './ProviderSelector.svelte';

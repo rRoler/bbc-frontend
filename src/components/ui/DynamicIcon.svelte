@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Check, Copy, X } from 'lucide-svelte';
+	import { Check, Copy, X } from '@lucide/svelte';
 
 	let {
 		class: className = 'size-4',

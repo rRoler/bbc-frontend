@@ -9,7 +9,7 @@
 	import SeriesCard from '../domain/SeriesCard.svelte';
 	import BookCard from '../domain/BookCard.svelte';
 	import GlobalSearchBox from '../domain/GlobalSearchBox.svelte';
-	import { ChevronRight } from 'lucide-svelte';
+	import { ChevronRight } from '@lucide/svelte';
 	import { addAppError } from '../../stores/app.svelte.ts';
 	import {
 		discoveryBooksNewLocation,

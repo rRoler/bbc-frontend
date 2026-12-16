@@ -12,7 +12,7 @@
 		setSvelteSearchParamsArray,
 	} from '../../utils';
 	import { onMount } from 'svelte';
-	import { Search } from 'lucide-svelte';
+	import { Search } from '@lucide/svelte';
 	import Tooltip from '../ui/Tooltip.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 

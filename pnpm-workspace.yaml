@@ -1,2 +1,8 @@
+allowBuilds:
+  electron-winstaller: true
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@lucide/svelte@1.93.0'
+  - astro@7.5.2
 overrides:
-  vite: '^7.0.0'
+  vite: '^8.4.2'

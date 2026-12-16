@@ -20,7 +20,7 @@
 		Plus,
 		ChevronLeft,
 		ChevronRight,
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Hover3D from '../ui/Hover3D.svelte';
 	import userState from '../../stores/user.svelte.ts';
@@ -559,17 +559,17 @@
 						class="mb-4 ml-2 flex flex-wrap justify-center gap-2 text-sm font-semibold opacity-80 md:justify-start"
 					>
 						{#if heroAuthors.length}
-							<span
-								><span class="font-normal opacity-70">Author:</span>
-								{heroAuthors.join(', ')}</span
-							>
+							<span>
+								<span class="font-normal opacity-70">Author:</span>
+								{heroAuthors.join(', ')}
+							</span>
 						{/if}
 						{#if heroArtists.length}
 							<span class="mx-2 opacity-30">•</span>
-							<span
-								><span class="font-normal opacity-70">Artist:</span>
-								{heroArtists.join(', ')}</span
-							>
+							<span>
+								<span class="font-normal opacity-70">Artist:</span>
+								{heroArtists.join(', ')}
+							</span>
 						{/if}
 					</div>
 
@@ -582,9 +582,9 @@
 										{#if Flag}
 											<Flag size="14" class="shrink-0 rounded-xs opacity-80" />
 										{:else}
-											<span class="shrink-0 text-[10px] uppercase opacity-40"
-												>({getLocaleName(title.language)})</span
-											>
+											<span class="shrink-0 text-[10px] uppercase opacity-40">
+												({getLocaleName(title.language)})
+											</span>
 										{/if}
 									{/if}
 									<span class="text-xs font-semibold">{title.title}</span>
