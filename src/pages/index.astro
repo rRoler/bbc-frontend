@@ -13,12 +13,24 @@ import { SITE_NAME } from '../utils/meta';
 	disableSearch={true}
 >
 	<div class="from-base-100 via-base-200 to-base-300 flex size-full flex-col items-center justify-baseline bg-linear-to-br p-4">
+		<svg aria-hidden="true" class="absolute size-0">
+			<defs>
+				<clipPath id="book-card-clip" clipPathUnits="objectBoundingBox">
+					<path d="M 0 0.064815 A 0.081395 0.064815 0 0 1 0.081395 0 H 0.918605 A 0.081395 0.064815 0 0 1 1 0.064815 V 0.805556 A 0.081395 0.064815 0 0 1 0.918605 0.87037 H 0.953488 V 1 H 0.093023 A 0.093023 0.074074 0 0 1 0 0.925926 Z" />
+				</clipPath>
+			</defs>
+		</svg>
+
 		<div class="h-0 bg-transparent sm:h-8"></div>
 
 		<Hover3D class="max-w-full p-8">
 			<!-- content -->
-			<figure class="max-h-98 max-w-98 rounded-full p-2">
-				<img class="size-52 sm:size-96" src="/favicon.svg" alt={`${SITE_NAME} Logo`} />
+			<figure class="aspect-[43/54] w-48 sm:w-72" style="clip-path: url(#book-card-clip)">
+				<img
+					class="size-full scale-[1.488372] object-contain"
+					src="/favicon.svg"
+					alt={`${SITE_NAME} Logo`}
+				/>
 			</figure>
 		</Hover3D>
 
