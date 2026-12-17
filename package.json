@@ -37,7 +37,7 @@
     "daisyui": "^5.8.3",
     "fflate": "^0.8.4",
     "file-saver": "^2.0.5",
-    "file-type": "^22.3.0",
+    "file-type": "^22.4.0",
     "idb-keyval": "^6.3.0",
     "pretty-ms": "^10.0.0",
     "svelte": "^5.61.1",
@@ -45,7 +45,7 @@
     "svelte-image-viewer": "^9.0.0",
     "tailwindcss": "^4.3.5",
     "workbox-build": "^7.4.1",
-    "@lucide/svelte": "^1.93.0"
+    "@lucide/svelte": "^1.94.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -54,7 +54,7 @@
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vite-pwa/astro": "^2.0.5",
     "cross-env": "^10.1.0",
-    "electron": "^45.7.0",
+    "electron": "^45.8.1",
     "electron-builder": "^26.18.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
